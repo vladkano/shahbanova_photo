@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --milk: #F4EFE7;
+  --cream: #EAE0D2;
+  --sand: #D8C8B6;
+  --terracotta: #9A6B54;
+  --chocolate: #302722;
+  --graphite: #20201E;
+  --olive: #77745F;
+}
+
+html { scroll-behavior: smooth; background-color: var(--milk); color: var(--chocolate); }
+body { overflow-x: clip; }

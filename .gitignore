@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+supabase/.temp/
+*.log
+backups/
+.DS_Store
+
+*.backup
+*.bak
+*.tsbuildinfo

@@ -1,0 +1,10 @@
+project_id = "shahbanova-journal"
+
+[api]
+enabled = true
+port = 54321
+
+[auth]
+enabled = true
+site_url = "https://shahbanova.ru"
+enable_signup = false
