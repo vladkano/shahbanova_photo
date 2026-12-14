@@ -1668,33 +1668,67 @@
       document.querySelectorAll(".reveal-curtain, .reveal-vertical, .reveal-shadow").forEach(el => obs.observe(el));
     }
 
-    // Flashlight with smooth inertia
+    // Flashlight: scroll-driven on mobile/tablet, mouse-driven on desktop
     function initLightInertia() {
       const sec = document.getElementById("lightSection");
       const mask = document.getElementById("lightMask");
       if (!sec || !mask) return;
+
+      const cards = Array.from(sec.querySelectorAll(".light-card"));
+      if (!cards.length) return;
+
+      const scrollMode = window.matchMedia("(max-width: 1024px), (pointer: coarse)").matches;
+
       let tx = 50, ty = 58, cx = 50, cy = 58;
-      sec.addEventListener("pointermove", e => {
-        const r = sec.getBoundingClientRect();
-        tx = ((e.clientX - r.left) / r.width) * 100;
-        ty = ((e.clientY - r.top) / r.height) * 100;
-      });
-      sec.addEventListener("touchmove", e => {
-        if (!e.touches[0]) return;
-        const r = sec.getBoundingClientRect();
-        tx = ((e.touches[0].clientX - r.left) / r.width) * 100;
-        ty = ((e.touches[0].clientY - r.top) / r.height) * 100;
-      }, { passive: true });
+      let targetRadius = scrollMode ? 155 : 245;
+
+      function updateScrollTarget() {
+        if (!scrollMode || route !== "home") return;
+
+        const sectionRect = sec.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1,
+          (window.innerHeight * 0.5 - sectionRect.top) / sectionRect.height
+        ));
+
+        const index = Math.round(progress * (cards.length - 1));
+        const cardRect = cards[index].getBoundingClientRect();
+
+        tx = ((cardRect.left + cardRect.width / 2 - sectionRect.left) / sectionRect.width) * 100;
+        ty = ((cardRect.top + cardRect.height / 2 - sectionRect.top) / sectionRect.height) * 100;
+
+        tx = Math.max(0, Math.min(100, tx));
+        ty = Math.max(0, Math.min(100, ty));
+
+        targetRadius = Math.max(130, Math.min(220,
+          Math.max(cardRect.width, cardRect.height) * 0.72
+        ));
+      }
+
+      if (scrollMode) {
+        window.addEventListener("scroll", updateScrollTarget, { passive: true });
+        window.addEventListener("resize", updateScrollTarget);
+        updateScrollTarget();
+      } else {
+        sec.addEventListener("pointermove", e => {
+          const r = sec.getBoundingClientRect();
+          tx = ((e.clientX - r.left) / r.width) * 100;
+          ty = ((e.clientY - r.top) / r.height) * 100;
+        });
+      }
 
       function loop() {
         if (route !== "home") return;
+
         cx += (tx - cx) * 0.14;
         cy += (ty - cy) * 0.14;
+
         mask.style.setProperty("--lx", `${cx}%`);
         mask.style.setProperty("--ly", `${cy}%`);
-        mask.style.setProperty("--lr", window.innerWidth < 768 ? "160px" : "245px");
+        mask.style.setProperty("--lr", scrollMode ? `${targetRadius}px` : "245px");
+
         requestAnimationFrame(loop);
       }
+
       requestAnimationFrame(loop);
     }
 
